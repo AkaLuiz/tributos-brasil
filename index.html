@@ -142,6 +142,14 @@ footer p{max-width:75ch;margin:0 0 8px}
 .ln.tot{border-bottom:2px solid var(--ink);font-weight:600}
 .det ul{margin:0;padding-left:20px;font-size:15px}
 .det li{margin-bottom:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--green);border-radius:10px;overflow:hidden}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--fed);outline-offset:-3px}
+.y27{border:1.5px dashed var(--green);border-radius:10px;padding:12px 14px 4px;margin:0 0 16px}
+.y27 legend{font-weight:600;font-size:14px;padding:0 6px}
+.big .up b,.rh .up{color:var(--liq)}
+.big .down b,.rh .down{color:var(--ir)}
 .share{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px}
 .share button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--green);background:var(--bg);color:var(--ink);cursor:pointer}
 .share button:hover{background:var(--panel)}
@@ -164,6 +172,8 @@ footer p{max-width:75ch;margin:0 0 8px}
   <p class="sub">Digite o salário CLT ou o faturamento mensal da sua PJ e compare quanto sobra em cada forma de receber, já descontados INSS, imposto de renda e os tributos da empresa.</p>
   <div class="sim">
     <form class="inp" id="sf" onsubmit="return false">
+      <div class="f"><span class="lb">Ano da simulação</span>
+        <div class="seg" id="ano" role="group" aria-label="Ano da simulação"><button type="button" data-a="2026" aria-pressed="true">2026</button><button type="button" data-a="2027" aria-pressed="false">2027, com CBS</button></div></div>
       <div class="f"><label for="renda">Salário bruto ou faturamento por mês (R$)</label>
         <input class="fld" id="renda" type="number" min="0" step="100" inputmode="decimal" value="8000">
         <div class="pre" id="pre"></div></div>
@@ -173,6 +183,18 @@ footer p{max-width:75ch;margin:0 0 8px}
         <input class="fld" id="dep" type="number" min="0" max="10" step="1" value="0"></div>
       <div class="f"><label for="iss">ISS do seu município (Lucro Presumido)</label>
         <select class="fld" id="iss"><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div>
+      <fieldset class="y27" id="f27" hidden>
+        <legend>Reforma em 2027 (Lucro Presumido)</legend>
+        <div class="f"><label for="cbs">Alíquota da CBS (%)</label>
+          <input class="fld" id="cbs" type="number" min="0" max="30" step="0.1" value="10.4">
+          <p class="hint">10,4%: referência de 10,5% aprovada pelo Senado em dezembro de 2026, menos 0,1 ponto do IBS em teste.</p></div>
+        <div class="f"><label for="rep">Quem arca com a CBS</label>
+          <select class="fld" id="rep"><option value="0">Eu: o preço do serviço continua igual</option><option value="1">O cliente: cobro a CBS por fora, em cima do preço</option></select></div>
+        <div class="f"><label for="cred">Compras com crédito de CBS (R$ por mês)</label>
+          <input class="fld" id="cred" type="number" min="0" step="100" value="0">
+          <p class="hint">Software, equipamentos, coworking, serviços de outras empresas: o imposto pago nelas abate a CBS devida.</p></div>
+        <label class="ck"><input id="prof" type="checkbox"> Profissão regulamentada (advogado, contador, engenheiro, médico…): 30% de redução</label>
+      </fieldset>
       <div class="f"><label class="ck"><input id="con" type="checkbox"> Incluir impostos embutidos no que você compra</label>
         <div style="display:flex;gap:8px;align-items:center"><input class="fld" id="conp" type="number" min="0" max="50" step="1" value="20" style="width:90px" aria-label="Percentual embutido no consumo"><span class="hint" style="margin:0">% do que você gasta (estimativa)</span></div></div>
     </form>
@@ -226,7 +248,7 @@ footer p{max-width:75ch;margin:0 0 8px}
   <p style="max-width:68ch;color:var(--soft);margin:10px 0 0">A Emenda Constitucional 132/2023 e a Lei Complementar 214/2025 trocam cinco tributos sobre consumo (PIS, Cofins, IPI, ICMS e ISS) por um IVA dual, CBS federal e IBS de estados e municípios, mais o Imposto Seletivo.</p>
   <div class="tl">
     <div><b>2026</b><p>Ano de teste: CBS de 0,9% e IBS de 0,1% destacados na nota, compensáveis com PIS/Cofins. Nada muda no bolso.</p></div>
-    <div><b>2027</b><p>CBS entra com alíquota cheia; PIS e Cofins acabam. IPI zerado (exceto itens da Zona Franca). Começa o Imposto Seletivo.</p></div>
+    <div><b>2027</b><p>CBS entra com 10,4% (referência de 10,5% aprovada pelo Senado); PIS e Cofins acabam. IPI zerado (exceto itens da Zona Franca). Começa o Imposto Seletivo.</p></div>
     <div><b>2029 a 2032</b><p>ICMS e ISS caem 10% ao ano, depois mais a cada ano, enquanto o IBS sobe na mesma proporção.</p></div>
     <div><b>2033</b><p>ICMS e ISS extintos. Ficam CBS, IBS e IS sobre o consumo, com cashback para famílias de baixa renda.</p></div>
   </div>
@@ -264,7 +286,7 @@ const T=[
  {id:'ie',s:'IE',n:'Imposto de Exportação',e:'F',b:'Bens vendidos ao exterior.',a:'Na prática 0% para quase tudo; cobrado em poucos itens, como cigarros e armas para certos destinos.',w:'Exportadores.',m:'ncccc',k:'exportação'},
  {id:'itr',s:'ITR',n:'Imposto Territorial Rural',e:'F',b:'Propriedade de terra fora da zona urbana.',a:'0,03% a 20% do valor da terra nua, conforme tamanho e grau de uso.',w:'Dono ou posseiro de imóvel rural, pessoa física ou empresa. Muitos municípios fiscalizam e ficam com 100% da arrecadação.',m:'cnccc',k:'fazenda sítio terra rural'},
  {id:'cide',s:'Cide',n:'Contribuição de Intervenção no Domínio Econômico (combustíveis)',e:'F',b:'Importação e comercialização de combustíveis.',a:'Valor fixo por litro ou m³, definido por decreto.',w:'Produtores e importadores de combustível; quem abastece paga embutido no preço.',m:'iiicc',k:'gasolina diesel combustível'},
- {id:'cbs',s:'CBS',n:'Contribuição sobre Bens e Serviços',e:'F',b:'Consumo de bens e serviços: a parte federal do novo IVA.',a:'0,9% em 2026 (teste, compensável com PIS/Cofins). Alíquota cheia a partir de 2027, estimada junto com o IBS em cerca de 26,5% a 28%.',w:'Empresas que vendem bens e serviços, abatendo o que pagaram nas compras. MEI continua na guia fixa; no Simples fica no DAS ou, por opção, fora dele. O consumidor paga embutido, com cashback para baixa renda.',m:'iggdd',t:'novo',r:'Substitui PIS e Cofins a partir de 2027.',k:'iva reforma consumo'},
+ {id:'cbs',s:'CBS',n:'Contribuição sobre Bens e Serviços',e:'F',b:'Consumo de bens e serviços: a parte federal do novo IVA.',a:'0,9% em 2026 (teste, compensável com PIS/Cofins). Em 2027, 10,4%: referência de 10,5% aprovada pelo Senado em dezembro de 2026, menos 0,1 ponto que fica com o IBS em teste.',w:'Empresas que vendem bens e serviços, abatendo o que pagaram nas compras. MEI continua na guia fixa; no Simples fica no DAS ou, por opção, fora dele. O consumidor paga embutido, com cashback para baixa renda.',m:'iggdd',t:'novo',r:'Substitui PIS e Cofins a partir de 2027.',k:'iva reforma consumo'},
  {id:'is',s:'IS',n:'Imposto Seletivo',e:'F',b:'Produtos prejudiciais à saúde ou ao meio ambiente: cigarro, bebida alcoólica e açucarada, veículos, embarcações, minério e apostas.',a:'Alíquotas definidas em lei ordinária; cobrado a partir de 2027.',w:'Fabricante, importador ou extrator, uma única vez na cadeia; o consumidor paga embutido no preço.',m:'inccc',t:'novo',r:'Criado pela reforma, conhecido como "imposto do pecado".',k:'cigarro bebida refrigerante bets apostas pecado'},
  {id:'icms',s:'ICMS',n:'Imposto sobre Circulação de Mercadorias e Serviços',e:'E',b:'Venda de mercadorias, energia, combustível, telecomunicações e transporte intermunicipal e interestadual.',a:'Alíquota padrão de 17% a 23%, conforme o estado; interestadual 4%, 7% ou 12%. Compras internacionais de pessoa física: 17% a 20%.',w:'Comércio, indústria, transportadoras e telecom; o consumidor paga embutido. MEI paga R$ 1 fixo por mês se faz comércio ou indústria.',m:'iggdd',t:'acaba',r:'Reduzido de 2029 a 2032 e extinto em 2033, trocado pelo IBS.',k:'mercadoria loja energia luz'},
  {id:'ipva',s:'IPVA',n:'Imposto sobre a Propriedade de Veículos Automotores',e:'E',b:'Propriedade de carro, moto, caminhão e, desde a reforma, embarcações e aeronaves.',a:'1% a 4% do valor venal, conforme estado e tipo de veículo.',w:'Dono do veículo, pessoa física ou empresa.',m:'ccccc',k:'carro moto veículo'},
@@ -373,7 +395,7 @@ function ir(g,prev,dep){
 function snEff(rbt,a){const f=SN[a].find(x=>rbt<=x[0]);return f?(rbt*f[1]-f[2])/rbt:null}
 const divRet=d=>d>5e4?d*.1:0;
 
-function calc(R,dep,atv,iss){
+function calc(R,dep,atv,iss,y){
  const out=[];
  // CLT
  {const i=inss(R),t=ir(R,i,dep);
@@ -394,20 +416,33 @@ function calc(R,dep,atv,iss){
   notes:['O restante, '+brl(div)+', sai como lucro distribuído'+(dr?'.':', isento de IR.'),'Sem 13º, férias nem FGTS. Contador custa à parte, em geral R$ 200 a R$ 600 por mês.']});
  }
  // Presumido (serviços)
- if(atv==='s'){
+ if(atv==='s'&&y){
+  const tt=(y.cbs/100)*(y.prof?.7:1)+.001,base=y.rep?R:R/(1+tt),bruto=base*tt,credV=y.cred*tt/(1+tt);
+  const cost=y.rep?0:Math.max(0,bruto-credV),gain=y.rep?Math.min(credV,bruto):0;
+  const irpj=base*.32*.15+Math.max(0,base*.32-2e4)*.1,csll=base*.32*.09,is=base*iss/100,pl=SM,cpp=pl*.2,ip=pl*.11,t=ir(pl,ip,dep),div=Math.max(0,R-cost+gain-irpj-csll-is-cpp-pl),dr=divRet(div);
+  out.push({id:'lp',n:'Lucro Presumido',s:y.rep?'Serviços, CBS cobrada do cliente por fora':'Serviços, CBS absorvida no preço',ok:R*12<=78e6,why:'Faturamento acima de R$ 78 milhões por ano.',prev:ip+cpp,ir:t+dr,emp:irpj+csll+is+cost-gain,
+  lines:[['Faturamento',R,y.rep?'Preço do serviço. A CBS e o IBS vêm por cima, na nota.':'Valor total cobrado, com a CBS e o IBS já dentro.'],
+   y.rep?['CBS + IBS cobradas do cliente','+ '+brl(bruto),'Por fora do preço: o cliente paga e, se for empresa, recupera como crédito. Você só repassa ao governo.']:['CBS + IBS',-cost,pct(tt)+' sobre o preço sem o imposto ('+brl(base)+')'+(y.prof?', já com a redução de 30%':'')+(credV?', menos '+brl(credV)+' de crédito das compras':'')+'. Substitui PIS e Cofins, que eram 3,65% sem crédito.'],
+   ...(gain?[['Crédito das compras que fica com você',gain,'O cliente pagou a CBS inteira; o crédito das suas compras abate o que você repassa.']]:[]),
+   ['IRPJ',-irpj,'15% sobre 32% da receita sem a CBS e o IBS, mais 10% sobre o que passar de R$ 20 mil de lucro presumido.'],['CSLL',-csll,'9% sobre 32% da receita.'],['ISS',-is,iss+'% sobre o serviço. Continua igual até 2028 e cai entre 2029 e 2032.'],['INSS patronal sobre pró-labore',-cpp,'20% de '+brl(pl)+'.'],['INSS do sócio',-ip,'11% do pró-labore.'],...(dr?[['IR retido sobre dividendos',-dr,'10% sobre lucros acima de R$ 50 mil por mês.']]:[])],
+  notes:[y.rep?'Para cliente empresa, a CBS por fora quase não pesa, porque ela vira crédito. Para cliente pessoa física, é aumento de preço de '+pct(tt)+'.':'Absorver a CBS no preço faz a PJ pagar '+pct(tt)+' no lugar dos 3,65% de PIS e Cofins. Com clientes empresas, renegociar o preço "mais CBS" costuma ser o caminho.','Se a resolução do Senado não for publicada até 22/12/2026, vale a alíquota calculada pelo TCU, de 11,3% (11,2% de CBS).','Sem 13º, férias nem FGTS. Contabilidade mais cara que no Simples.']});
+ } else if(atv==='s'){
   const irpj=R*.32*.15+Math.max(0,R*.32-2e4)*.1,csll=R*.32*.09,pis=R*.0065,cof=R*.03,is=R*iss/100,pl=SM,cpp=pl*.2,ip=pl*.11,t=ir(pl,ip,dep),div=Math.max(0,R-irpj-csll-pis-cof-is-cpp-pl),dr=divRet(div);
   out.push({id:'lp',n:'Lucro Presumido',s:'Serviços: lucro presumido de 32% da receita',ok:R*12<=78e6,why:'Faturamento acima de R$ 78 milhões por ano.',prev:ip+cpp,ir:t+dr,emp:irpj+csll+pis+cof+is,
   lines:[['Faturamento',R,''],['IRPJ',-irpj,'15% sobre 32% da receita, mais 10% sobre o que passar de R$ 20 mil de lucro presumido.'],['CSLL',-csll,'9% sobre 32% da receita.'],['PIS e Cofins',-(pis+cof),'0,65% + 3% sobre a receita, sem créditos.'],['ISS',-is,iss+'% sobre o serviço, conforme o município.'],['INSS patronal sobre pró-labore',-cpp,'20% de '+brl(pl)+'.'],['INSS do sócio',-ip,'11% do pró-labore.'],...(dr?[['IR retido sobre dividendos',-dr,'10% sobre lucros acima de R$ 50 mil por mês.']]:[])],
   notes:['Costuma compensar mais que o Simples em faturamentos altos ou quando o fator R não se aplica.','Sem 13º, férias nem FGTS. Contabilidade mais cara que no Simples.']});
  }
+ const N27={clt:'Em 2027 nada muda no desconto do salário. As tabelas de INSS e IR de 2027 ainda não saíram: usamos as de 2026.',mei:'Em 2027 o DAS-MEI continua com valores fixos: a reforma não muda a guia.',snIII:'Em 2027 a CBS toma o lugar de PIS e Cofins dentro do próprio DAS, sem mudar o total. Quem optou até 30/10/2026 por recolher CBS e IBS fora do DAS paga a alíquota cheia, mas passa crédito integral a clientes empresas.'};
+ N27.snV=N27.snI=N27.snIII;
  for(const o of out){
   o.tax=o.ok?o.prev+o.ir+o.emp:0;o.liq=o.ok?R-o.tax:0;
   o.lines.push(['Líquido no mês',o.liq,'']);
+  if(y&&N27[o.id])o.notes.unshift(N27[o.id]);
  }
  return out;
 }
 
-const st={sel:'clt'};
+const st={sel:'clt',ano:'2026'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('trib-sim')||'{}'))}catch(e){}
 const IDS=['clt','mei','snIII','snV','snI','lp'];
 const qs=new URLSearchParams(location.search);
@@ -421,12 +456,18 @@ if(fromLink){
  st.con=qs.get('con')==='1';
  st.conp=String(n('conp',0,50,20));
  if(IDS.includes(qs.get('sel')))st.sel=qs.get('sel');
+ st.ano=qs.get('ano')==='2027'?'2027':'2026';
+ st.cbs=String(n('cbs',0,30,10.4));
+ st.rep=qs.get('rep')==='1'?'1':'0';
+ st.cred=String(n('cred',0,1e8,0));
+ st.prof=qs.get('prof')==='1';
 }
 function shareUrl(){
  const web=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
  const base=web?location.origin+location.pathname:document.querySelector('link[rel=canonical]').href;
  const p=new URLSearchParams({renda:$('renda').value||'0',atv:$('atv').value,dep:$('dep').value||'0',iss:$('iss').value,sel:st.sel});
  if($('con').checked){p.set('con','1');p.set('conp',$('conp').value)}
+ if(st.ano==='2027'){p.set('ano','2027');p.set('cbs',$('cbs').value);p.set('rep',$('rep').value);if(+$('cred').value)p.set('cred',$('cred').value);if($('prof').checked)p.set('prof','1')}
  return base+'?'+p.toString()+'#simulador';
 }
 $('cp').addEventListener('click',async()=>{
@@ -434,32 +475,41 @@ $('cp').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(u);$('cpm').textContent='Link copiado.';$('lk').hidden=true}
  catch(e){$('lk').value=u;$('lk').hidden=false;$('lk').select();$('cpm').textContent='Copie o link abaixo:'}
 });
-for(const k of ['renda','atv','dep','iss','conp'])if(st[k]!=null)$(k).value=st[k];
+for(const k of ['renda','atv','dep','iss','conp','cbs','rep','cred'])if(st[k]!=null)$(k).value=st[k];
 if(st.con!=null)$('con').checked=!!st.con;
+if(st.prof!=null)$('prof').checked=!!st.prof;
+if(st.ano!=='2027')st.ano='2026';
 $('pre').innerHTML=[2500,5000,8000,15000,30000,60000].map(v=>`<button type="button" data-v="${v}">${v.toLocaleString('pt-BR')}</button>`).join('');
 
 function draw(){
  const R=Math.max(0,+$('renda').value||0),dep=Math.max(0,Math.floor(+$('dep').value||0)),atv=$('atv').value,iss=+$('iss').value,con=$('con').checked,cp=Math.min(50,Math.max(0,+$('conp').value||0))/100;
- try{localStorage.setItem('trib-sim',JSON.stringify({sel:st.sel,renda:$('renda').value,atv,dep,iss,con,conp:$('conp').value}))}catch(e){}
- const L=calc(R,dep,atv,iss);
- for(const o of L){o.con=con&&o.ok?o.liq*cp:0;o.fim=o.liq-o.con}
+ const y=st.ano==='2027'?{cbs:Math.min(30,Math.max(0,+$('cbs').value||0)),rep:$('rep').value==='1',cred:Math.max(0,+$('cred').value||0),prof:$('prof').checked}:null;
+ $('f27').hidden=!y;
+ for(const b of $('ano').children)b.setAttribute('aria-pressed',b.dataset.a===st.ano);
+ try{localStorage.setItem('trib-sim',JSON.stringify({sel:st.sel,ano:st.ano,renda:$('renda').value,atv,dep,iss,con,conp:$('conp').value,cbs:$('cbs').value,rep:$('rep').value,cred:$('cred').value,prof:$('prof').checked}))}catch(e){}
+ const fin=L=>{for(const o of L){o.con=con&&o.ok?o.liq*cp:0;o.fim=o.liq-o.con}return L};
+ const L=fin(calc(R,dep,atv,iss,y));
+ if(y){const B=fin(calc(R,dep,atv,iss,null));for(const o of L){const b=B.find(x=>x.id===o.id);o.dl=b&&b.ok&&o.ok?o.fim-b.fim:null}}
  if(!L.some(o=>o.id===st.sel&&o.ok))st.sel=(L.find(o=>o.ok)||L[0]).id;
  const s=L.find(o=>o.id===st.sel);
  const carga=R?(R-s.fim)/R:0;
- $('big').innerHTML=R?`<div><span>${s.n}: fica com você por mês</span><b>${brl(s.fim)}</b></div><div class="pc"><span>vai para tributos</span><b>${pct(carga)}</b></div>`:`<div><span>Digite um valor para simular</span><b>${brl(0)}</b></div>`;
+ const dtx=d=>Math.abs(d)<.5?'igual a 2026':(d>0?'+ ':'− ')+brl(Math.abs(d));
+ const dcl=d=>Math.abs(d)<.5?'':d>0?'up':'down';
+ $('big').innerHTML=R?`<div><span>${s.n} em ${st.ano}: fica com você por mês</span><b>${brl(s.fim)}</b></div><div class="pc"><span>vai para tributos</span><b>${pct(carga)}</b></div>${y&&s.dl!=null?`<div class="${dcl(s.dl)}"><span>diferença para 2026</span><b>${dtx(s.dl)}</b></div>`:''}`:`<div><span>Digite um valor para simular</span><b>${brl(0)}</b></div>`;
  const seg=(v,c,l)=>v>0&&R?`<i style="width:${v/R*100}%;background:var(${c})" title="${l}: ${brl(v)}"></i>`:'';
  $('rows').innerHTML=L.map(o=>o.ok?`<button class="row" data-id="${o.id}" aria-pressed="${o.id===st.sel}">
-  <div class="rh"><strong>${o.n}</strong><span>fica <b>${brl(o.fim)}</b> · tributos ${R?pct((R-o.fim)/R):'0%'}</span></div>
+  <div class="rh"><strong>${o.n}</strong><span>fica <b>${brl(o.fim)}</b> · tributos ${R?pct((R-o.fim)/R):'0%'}${o.dl!=null&&o.dl!==undefined?` · <b class="${dcl(o.dl)}">${dtx(o.dl)}</b>`:''}</span></div>
   <div class="bar">${seg(o.fim,'--liq','Fica com você')}${seg(o.prev,'--fed','INSS')}${seg(o.ir,'--ir','Imposto de renda')}${seg(o.emp,'--yel','Tributos da empresa')}${seg(o.con,'--con','Consumo')}</div>
   <div class="hint" style="margin:0">${o.s}</div></button>`:`<div class="row off"><div class="rh"><strong>${o.n}</strong><span>não se aplica</span></div><div class="bar"></div><div class="hint" style="margin:0">${o.why}</div></div>`).join('');
- const lines=s.lines.map(([l,v,n],k)=>`<div class="ln${k===s.lines.length-1?' tot':''}"><span>${l}</span><b>${v<0?'− '+brl(-v):brl(v)}</b>${n?`<small>${n}</small>`:''}</div>`).join('')+(s.con?`<div class="ln"><span>Embutido no consumo (estimado)</span><b>− ${brl(s.con)}</b><small>${pct(cp)} de tudo o que sobra, supondo que você gaste tudo. ICMS, PIS, Cofins, IPI e ISS hoje; CBS e IBS a partir da reforma.</small></div>`:'');
- $('det').innerHTML=`<div><h3>Conta detalhada: ${s.n}</h3>${lines}</div><div><h3>Para comparar com justiça</h3><ul>${s.notes.map(n=>`<li>${n}</li>`).join('')}<li>Valores mensais de 2026, aproximados. Não incluem plano de saúde, contador, benefícios nem deduções como escola e saúde no IR.</li></ul></div>`;
+ const lines=s.lines.map(([l,v,n],k)=>`<div class="ln${k===s.lines.length-1?' tot':''}"><span>${l}</span><b>${typeof v==='string'?v:v<0?'− '+brl(-v):brl(v)}</b>${n?`<small>${n}</small>`:''}</div>`).join('')+(s.con?`<div class="ln"><span>Embutido no consumo (estimado)</span><b>− ${brl(s.con)}</b><small>${pct(cp)} de tudo o que sobra, supondo que você gaste tudo. ICMS, PIS, Cofins, IPI e ISS hoje; CBS e IBS a partir da reforma.</small></div>`:'');
+ $('det').innerHTML=`<div><h3>Conta detalhada: ${s.n}</h3>${lines}</div><div><h3>Para comparar com justiça</h3><ul>${s.notes.map(n=>`<li>${n}</li>`).join('')}<li>Valores mensais de ${st.ano}, aproximados. Não incluem plano de saúde, contador, benefícios nem deduções como escola e saúde no IR.</li></ul></div>`;
 }
 
 $('sf').addEventListener('input',draw);
 $('sf').addEventListener('change',draw);
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){$('renda').value=b.dataset.v;draw()}});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('button.row');if(b){st.sel=b.dataset.id;draw()}});
+$('ano').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b){st.ano=b.dataset.a;if(st.ano==='2027'&&$('atv').value==='s')st.sel='lp';draw();$('cpm').textContent='';$('lk').hidden=true}});
 draw();
 $('sf').addEventListener('input',()=>{$('cpm').textContent='';$('lk').hidden=true});
 if(fromLink)$('simulador').scrollIntoView();
