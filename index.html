@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tributos por contribuinte</title>
 <meta name="claude:search" content="Guia de referência dos impostos, contribuições e taxas do Brasil, organizado por quem paga: pessoa física (CPF), MEI, Simples Nacional, Lucro Presumido e Lucro Real. Tem um simulador que compara o líquido de um salário CLT com MEI, Simples Nacional e Lucro Presumido, uma matriz tributo × contribuinte, filtro por tipo de contribuinte e esfera, busca e a linha do tempo da reforma tributária (CBS, IBS, Imposto Seletivo).">
+<meta name="description" content="Simule quanto fica com você como CLT, MEI, Simples Nacional ou Lucro Presumido, com as tabelas de INSS e IR de 2026. E veja os 25 tributos do Brasil separados por quem paga.">
+<link rel="canonical" href="https://tributos-brasil.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Tributos por contribuinte">
+<meta property="og:url" content="https://tributos-brasil.vercel.app/">
+<meta property="og:title" content="CLT ou PJ: quanto fica com você? Simulador e guia de tributos 2026">
+<meta property="og:description" content="Digite seu salário ou faturamento e compare CLT, MEI, Simples e Lucro Presumido. Mais os 25 tributos do Brasil por quem paga.">
+<meta property="og:image" content="https://tributos-brasil.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Barras comparando quanto sobra de R$ 8.000 por mês como CLT, Simples Anexo III e Lucro Presumido">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tributos-brasil.vercel.app/og.png">
+<meta name="theme-color" content="#00573a">
+<link rel="artifact-thumbnail" href="og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -126,6 +142,11 @@ footer p{max-width:75ch;margin:0 0 8px}
 .ln.tot{border-bottom:2px solid var(--ink);font-weight:600}
 .det ul{margin:0;padding-left:20px;font-size:15px}
 .det li{margin-bottom:8px}
+.share{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px}
+.share button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--green);background:var(--bg);color:var(--ink);cursor:pointer}
+.share button:hover{background:var(--panel)}
+.share button:focus-visible{outline:2px solid var(--fed);outline-offset:2px}
+.share .fld{flex:1 1 100%}
 @media(max-width:760px){.sim,.det{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.mx th,.mx td{padding:6px 4px}.mx thead button small{display:none}.who{padding:14px}}
 </style>
@@ -165,6 +186,11 @@ footer p{max-width:75ch;margin:0 0 8px}
         <span><i style="background:var(--con)"></i>Embutido no consumo</span>
       </div>
       <div id="rows" role="group" aria-label="Formas de receber"></div>
+      <div class="share">
+        <button type="button" id="cp">Copiar link desta simulação</button>
+        <span id="cpm" class="hint" role="status"></span>
+        <input class="fld" id="lk" readonly hidden aria-label="Link da simulação">
+      </div>
     </div>
   </div>
   <div class="det" id="det"></div>
@@ -383,6 +409,31 @@ function calc(R,dep,atv,iss){
 
 const st={sel:'clt'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('trib-sim')||'{}'))}catch(e){}
+const IDS=['clt','mei','snIII','snV','snI','lp'];
+const qs=new URLSearchParams(location.search);
+const fromLink=qs.has('renda');
+if(fromLink){
+ const n=(k,lo,hi,d)=>{const v=parseFloat(qs.get(k));return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+ st.renda=String(n('renda',0,1e8,8000));
+ st.atv=qs.get('atv')==='c'?'c':'s';
+ st.dep=String(Math.floor(n('dep',0,10,0)));
+ st.iss=String(Math.round(n('iss',2,5,5)));
+ st.con=qs.get('con')==='1';
+ st.conp=String(n('conp',0,50,20));
+ if(IDS.includes(qs.get('sel')))st.sel=qs.get('sel');
+}
+function shareUrl(){
+ const web=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
+ const base=web?location.origin+location.pathname:document.querySelector('link[rel=canonical]').href;
+ const p=new URLSearchParams({renda:$('renda').value||'0',atv:$('atv').value,dep:$('dep').value||'0',iss:$('iss').value,sel:st.sel});
+ if($('con').checked){p.set('con','1');p.set('conp',$('conp').value)}
+ return base+'?'+p.toString()+'#simulador';
+}
+$('cp').addEventListener('click',async()=>{
+ const u=shareUrl();
+ try{await navigator.clipboard.writeText(u);$('cpm').textContent='Link copiado.';$('lk').hidden=true}
+ catch(e){$('lk').value=u;$('lk').hidden=false;$('lk').select();$('cpm').textContent='Copie o link abaixo:'}
+});
 for(const k of ['renda','atv','dep','iss','conp'])if(st[k]!=null)$(k).value=st[k];
 if(st.con!=null)$('con').checked=!!st.con;
 $('pre').innerHTML=[2500,5000,8000,15000,30000,60000].map(v=>`<button type="button" data-v="${v}">${v.toLocaleString('pt-BR')}</button>`).join('');
@@ -410,6 +461,8 @@ $('sf').addEventListener('change',draw);
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){$('renda').value=b.dataset.v;draw()}});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('button.row');if(b){st.sel=b.dataset.id;draw()}});
 draw();
+$('sf').addEventListener('input',()=>{$('cpm').textContent='';$('lk').hidden=true});
+if(fromLink)$('simulador').scrollIntoView();
 }
 </script>
 </body>
