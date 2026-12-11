@@ -110,6 +110,16 @@ table.mx{border-collapse:collapse;width:100%;min-width:560px}
 .panel{background:var(--panel)}
 footer{font-size:14px;color:var(--soft)}
 footer p{max-width:75ch;margin:0 0 8px}
+.legal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);color:var(--ink);font-size:15px}
+.legal h2{font-size:24px;margin-bottom:10px}
+.legal .lead{font-size:16px;margin-bottom:14px}
+.legal ul{margin:0;padding-left:20px}
+.legal li{margin-bottom:10px}
+.legal a{color:var(--fed)}
+.legal .hint{margin-top:14px}
+.disc{font-size:13px;color:var(--soft);margin:14px 0 0}
+.disc a{color:inherit}
+@media(max-width:760px){.legal{grid-template-columns:minmax(0,1fr)}}
 .cta{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;padding:0 20px;border-radius:99px;background:var(--yel);color:#10221a;font-weight:600;text-decoration:none}
 .cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sub{color:var(--soft);margin:10px 0 22px;max-width:65ch}
@@ -240,6 +250,7 @@ footer p{max-width:75ch;margin:0 0 8px}
     </div>
   </div>
   <div class="det" id="det"></div>
+  <p class="disc">Estimativa aproximada, sem valor de consultoria e sem garantia de exatidão. Veja o <a href="#aviso">aviso e as fontes dos dados</a>.</p>
   </div>
   <div role="tabpanel" id="p-anual" aria-labelledby="t-anual" hidden>
   <h2>Declaração do IR 2027</h2>
@@ -286,6 +297,7 @@ footer p{max-width:75ch;margin:0 0 8px}
     </div>
   </div>
   <div class="det" id="adet"></div>
+  <p class="disc">Estimativa aproximada, que não substitui o programa da Receita nem um contador. Veja o <a href="#aviso">aviso e as fontes dos dados</a>.</p>
   </div>
 </div></section>
 
@@ -326,8 +338,35 @@ footer p{max-width:75ch;margin:0 0 8px}
 </div></section>
 
 <footer class="band panel"><div class="wrap">
-  <p>Conteúdo informativo, com valores e alíquotas aproximados vigentes em 2026. Alíquotas de ICMS, ISS, IPVA, IPTU, ITBI e ITCMD mudam por estado e município. Taxas (lixo, alvará, emissão de documentos) e contribuições opcionais não estão na lista. Para decisões, consulte um contador.</p>
-  <p>Fontes de referência: Constituição Federal, LC 123/2006 (Simples e MEI), LC 214/2025 (reforma), Lei 15.270/2025 (IR 2026), Receita Federal e secretarias de Fazenda.</p>
+  <div class="legal" id="aviso">
+    <div>
+      <h2>Aviso importante</h2>
+      <p class="lead">Esta página é uma ferramenta educativa. Os valores são <strong>estimativas aproximadas</strong> e podem ser diferentes do que você vai realmente pagar ou receber.</p>
+      <ul>
+        <li><strong>Não é consultoria.</strong> Nada aqui é orientação contábil, jurídica ou financeira, e não substitui a análise de um contador ou advogado tributarista, que conhece o seu caso.</li>
+        <li><strong>Sem garantia nem responsabilidade.</strong> Não garantimos que os dados estejam completos, corretos ou atualizados, e não nos responsabilizamos por decisões tomadas com base neles, nem por perdas, multas, juros ou diferenças de imposto que resultem do uso desta página.</li>
+        <li><strong>As regras mudam.</strong> Leis, decretos, instruções da Receita e resoluções do Senado são alteradas com frequência, e esta página pode demorar a refletir uma mudança. Sempre confira a fonte oficial.</li>
+        <li><strong>Simplificações dos simuladores.</strong> Pró-labore fixo (28% da receita no Anexo III e um salário mínimo nos demais); sem despesas da empresa, contador ou benefícios; em 2027, tabelas de INSS e IR de 2026, que ainda não foram atualizadas; IR retido estimado a partir do salário quando não informado; imposto mínimo de alta renda sem o redutor pela tributação da empresa; impostos embutidos no consumo como percentual fixo escolhido por você.</li>
+        <li><strong>Variações locais.</strong> ICMS, ISS, IPVA, IPTU, ITBI e ITCMD mudam por estado e município. Taxas (lixo, alvará, documentos) e contribuições opcionais não estão na lista.</li>
+        <li><strong>Seus dados ficam com você.</strong> O que você digita é calculado e guardado só no seu navegador. Nada é enviado nem armazenado por esta página.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>De onde vêm os dados</h2>
+      <p class="lead">Valores conferidos em 11 de dezembro de 2026.</p>
+      <ul class="src">
+        <li><a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026">Receita Federal: tributação de 2026</a>, com as tabelas mensal e anual do IRPF e a redução da Lei 15.270.</li>
+        <li><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm">Lei 15.270/2025</a>: isenção até R$ 5 mil, imposto mínimo de alta renda e retenção sobre dividendos.</li>
+        <li>Portaria Interministerial MPS/MF nº 13/2026: faixas do INSS de 2026 e teto de R$ 8.475,55 (<a href="https://www.portaltributario.com.br/guia/tabela_inss_empregados.html">resumo no Portal Tributário</a>).</li>
+        <li><a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm">Lei Complementar 123/2006</a>: Simples Nacional, anexos e MEI.</li>
+        <li><a href="https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm">Emenda Constitucional 132/2023</a> e <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm">Lei Complementar 214/2025</a>: reforma tributária, CBS, IBS, Imposto Seletivo e calendário de transição.</li>
+        <li><a href="https://www12.senado.leg.br/noticias/materias/2026/12/09/senado-fixa-em-10-5-a-aliquota-de-referencia-da-cbs-novo-tributo-para-2027">Senado Federal</a>: alíquota de referência da CBS de 10,5% para 2027, aprovada em 9/12/2026.</li>
+        <li><a href="https://agenciagov.ebc.com.br/noticias/202609/empresas-do-simples-nacional-ja-podem-optar-pelo-recolhimento-de-ibs-e-cbs-fora-do-regime-unificado">Receita Federal, via Agência Gov</a>: opção do Simples por recolher CBS e IBS fora do DAS.</li>
+        <li>Alíquotas estaduais e municipais: faixas típicas, a partir das legislações locais e das secretarias de Fazenda.</li>
+      </ul>
+      <p class="hint">Achou um erro ou uma regra desatualizada? Avise, que a correção entra na próxima versão.</p>
+    </div>
+  </div>
 </div></footer>
 
 <script>
