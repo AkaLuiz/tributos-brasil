@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tributos por contribuinte</title>
-<meta name="claude:search" content="Guia de referência dos impostos, contribuições e taxas do Brasil, organizado por quem paga: pessoa física (CPF), MEI, Simples Nacional, Lucro Presumido e Lucro Real. Tem um simulador que compara o líquido de um salário CLT com MEI, Simples Nacional e Lucro Presumido, uma matriz tributo × contribuinte, filtro por tipo de contribuinte e esfera, busca e a linha do tempo da reforma tributária (CBS, IBS, Imposto Seletivo).">
+<meta name="claude:search" content="Guia de referência dos impostos, contribuições e taxas do Brasil, organizado por quem paga: pessoa física (CPF), MEI, Simples Nacional, Lucro Presumido e Lucro Real. Tem um simulador que compara o líquido de um salário CLT com MEI, Simples Nacional e Lucro Presumido em 2026 e 2027, uma calculadora da declaração anual do imposto de renda (restituição ou imposto a pagar, completa ou simplificada), uma matriz tributo × contribuinte, filtro por tipo de contribuinte e esfera, busca e a linha do tempo da reforma tributária (CBS, IBS, Imposto Seletivo).">
 <meta name="description" content="Simule quanto fica com você como CLT, MEI, Simples Nacional ou Lucro Presumido, com as tabelas de INSS e IR de 2026. E veja os 25 tributos do Brasil separados por quem paga.">
 <link rel="canonical" href="https://tributos-brasil.vercel.app/">
 <meta property="og:type" content="website">
@@ -21,6 +21,7 @@
 <meta name="twitter:image" content="https://tributos-brasil.vercel.app/og.png">
 <meta name="theme-color" content="#00573a">
 <link rel="artifact-thumbnail" href="og.png">
+<script>try{const t=localStorage.getItem('trib-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +43,13 @@ h2{font-size:clamp(24px,3vw,32px);font-weight:800;text-wrap:balance}
 h3{font-size:19px;font-weight:600}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--green);color:#fff}
+.top{background:var(--green);color:#fff;position:relative}
+.thm{position:absolute;top:16px;right:max(5vw,16px);display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;justify-content:center;padding:0 14px;border-radius:99px;border:1.5px solid #ffffff66;background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.thm:hover{background:#ffffff1f}
+.thm:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.thm svg{width:18px;height:18px;flex:none}
+@media(max-width:900px){.top h1{padding-right:56px}}
+@media(max-width:600px){.thm span{display:none}.thm{padding:0}}
 .top p{color:#d6eadf;max-width:62ch;margin:14px 0 0;font-size:17px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;margin-top:28px;border-top:1px solid #ffffff40}
 .figs div{padding:14px 16px 0 0}
@@ -142,6 +149,18 @@ footer p{max-width:75ch;margin:0 0 8px}
 .ln.tot{border-bottom:2px solid var(--ink);font-weight:600}
 .det ul{margin:0;padding-left:20px;font-size:15px}
 .det li{margin-bottom:8px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.ctas .cta{margin-top:0}
+.cta.alt{background:transparent;color:#fff;border:1.5px solid #ffffff80}
+.stab{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:24px;overflow-x:auto}
+.stab button{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:12px 16px;font:600 16px Inter,sans-serif;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.stab button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--green)}
+.stab button:hover{color:var(--ink)}
+.stab button:focus-visible{outline:2px solid var(--fed);outline-offset:-2px}
+.opt{display:grid;gap:6px;padding:12px;border-radius:10px;border:1.5px solid var(--line);margin-bottom:10px}
+.opt.best{border-color:var(--green);background:var(--panel)}
+.opt .bar{height:16px}
+.badge{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--green);color:#fff;margin-left:8px;vertical-align:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--green);border-radius:10px;overflow:hidden}
 .seg button{font:600 15px Inter,sans-serif;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--green);color:#fff}
@@ -160,14 +179,19 @@ footer p{max-width:75ch;margin:0 0 8px}
 </style>
 </head>
 <body>
-<header class="band top"><div class="wrap">
+<header class="band top"><button type="button" class="thm" id="thm" aria-label="Mudar para o modo escuro"></button><div class="wrap">
   <h1>Quem paga cada tributo no Brasil</h1>
   <p>Impostos, contribuições e encargos federais, estaduais e municipais, separados por tipo de contribuinte: pessoa física, MEI, Simples Nacional, Lucro Presumido e Lucro Real. Inclui o que muda com a reforma tributária, em teste desde 2026.</p>
   <div class="figs" id="figs"></div>
-  <a class="cta" href="#simulador">Simular o impacto na sua renda</a>
+  <div class="ctas"><a class="cta" href="#simulador">Simular o impacto na sua renda</a><a class="cta alt" href="#ir-anual">Calcular a declaração do IR</a></div>
 </div></header>
 
 <section class="band" id="simulador"><div class="wrap">
+  <div class="stab" role="tablist" aria-label="Simuladores">
+    <button type="button" role="tab" id="t-mes" aria-controls="p-mes" aria-selected="true">Por mês: CLT × PJ</button>
+    <button type="button" role="tab" id="t-anual" aria-controls="p-anual" aria-selected="false" tabindex="-1">Declaração anual do IR</button>
+  </div>
+  <div role="tabpanel" id="p-mes" aria-labelledby="t-mes">
   <h2>Quanto fica com você</h2>
   <p class="sub">Digite o salário CLT ou o faturamento mensal da sua PJ e compare quanto sobra em cada forma de receber, já descontados INSS, imposto de renda e os tributos da empresa.</p>
   <div class="sim">
@@ -216,6 +240,53 @@ footer p{max-width:75ch;margin:0 0 8px}
     </div>
   </div>
   <div class="det" id="det"></div>
+  </div>
+  <div role="tabpanel" id="p-anual" aria-labelledby="t-anual" hidden>
+  <h2>Declaração do IR 2027</h2>
+  <p class="sub">O ajuste anual da renda de 2026, entregue entre março e maio de 2027. Informe o que recebeu e gastou no ano e veja se vai restituir ou pagar, e qual modelo de declaração sai melhor.</p>
+  <div class="sim">
+    <form class="inp" id="af" onsubmit="return false">
+      <div class="f"><label for="a_sal">Salário ou pró-labore mensal (R$)</label>
+        <input class="fld" id="a_sal" type="number" min="0" step="100" value="8000">
+        <p class="hint">Entra 12 vezes, mais o 1/3 de férias. O 13º é tributado à parte e não entra no ajuste.</p></div>
+      <div class="f"><label for="a_out">Outros rendimentos tributáveis no ano (R$)</label>
+        <input class="fld" id="a_out" type="number" min="0" step="500" value="0">
+        <p class="hint">Aluguéis, trabalho autônomo, um segundo emprego.</p></div>
+      <div class="f"><label for="a_dep">Dependentes</label>
+        <input class="fld" id="a_dep" type="number" min="0" max="10" step="1" value="1"></div>
+      <fieldset class="y27"><legend>Deduções (só na declaração completa)</legend>
+        <div class="f"><label for="a_med">Saúde: médicos, exames, plano (R$ no ano)</label>
+          <input class="fld" id="a_med" type="number" min="0" step="100" value="3000">
+          <p class="hint">Sem limite.</p></div>
+        <div class="f"><label for="a_edu">Educação: escola, faculdade (R$ no ano)</label>
+          <input class="fld" id="a_edu" type="number" min="0" step="100" value="4000">
+          <p class="hint">Até R$ 3.561,50 por pessoa (você e cada dependente).</p></div>
+        <div class="f"><label for="a_pgbl">Previdência privada PGBL (R$ no ano)</label>
+          <input class="fld" id="a_pgbl" type="number" min="0" step="100" value="0">
+          <p class="hint">Até 12% da renda tributável. VGBL não deduz.</p></div>
+        <div class="f"><label for="a_pen">Pensão alimentícia judicial (R$ no ano)</label>
+          <input class="fld" id="a_pen" type="number" min="0" step="100" value="0"></div>
+      </fieldset>
+      <fieldset class="y27"><legend>Impostos já pagos em 2026</legend>
+        <div class="f"><label for="a_inss">INSS pago (R$ no ano)</label>
+          <input class="fld" id="a_inss" type="number" min="0" step="100"></div>
+        <div class="f"><label for="a_ret">IR retido na fonte (R$ no ano)</label>
+          <input class="fld" id="a_ret" type="number" min="0" step="100">
+          <p class="hint">Em branco, usamos uma estimativa a partir do salário. O valor exato está no informe de rendimentos do empregador.</p></div>
+        <div class="f"><label for="a_carne">Carnê-leão pago (R$ no ano)</label>
+          <input class="fld" id="a_carne" type="number" min="0" step="100" value="0"></div>
+      </fieldset>
+      <div class="f"><label for="a_div">Lucros e dividendos recebidos em 2026 (R$)</label>
+        <input class="fld" id="a_div" type="number" min="0" step="1000" value="0">
+        <p class="hint">Só para checar o imposto mínimo de quem passa de R$ 600 mil por ano.</p></div>
+    </form>
+    <div>
+      <div class="big" id="abig"></div>
+      <div id="acmp"></div>
+    </div>
+  </div>
+  <div class="det" id="adet"></div>
+  </div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -374,6 +445,19 @@ if(!fromHash())setP(saved&&(saved==='all'||pi(saved)>=0)?saved:'cpf');
 </script>
 <script>
 {
+const root=document.documentElement,btn=document.getElementById('thm'),mq=matchMedia('(prefers-color-scheme: dark)');
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+const cur=()=>root.dataset.theme==='dark'||root.dataset.theme==='light'?root.dataset.theme:(mq.matches?'dark':'light');
+const paint=()=>{const d=cur()==='dark';btn.innerHTML=(d?SUN:MOON)+`<span>${d?'Modo claro':'Modo escuro'}</span>`;btn.setAttribute('aria-label',d?'Mudar para o modo claro':'Mudar para o modo escuro');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0b3b2a':'#00573a'};
+btn.addEventListener('click',()=>{const t=cur()==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('trib-theme',t)}catch(e){}paint()});
+mq.addEventListener('change',paint);
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme']});
+paint();
+}
+</script>
+<script>
+{
 const SM=1621,TETO=8475.55;
 const INSS=[[1621,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]];
 const SN={
@@ -513,6 +597,50 @@ $('ano').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
 draw();
 $('sf').addEventListener('input',()=>{$('cpm').textContent='';$('lk').hidden=true});
 if(fromLink)$('simulador').scrollIntoView();
+
+// ===== Declaração anual (exercício 2027, ano-calendário 2026) =====
+const DEP_A=2275.08,EDU_A=3561.5,SIMP_TETO=16754.34;
+function tabA(b){return Math.max(0,b<=29145.6?0:b<=33919.8?b*.075-2185.92:b<=45012.6?b*.15-4729.91:b<=55976.16?b*.225-8105.85:b*.275-10904.66)}
+function redA(T,imp){const r=T<=6e4?2694.15:T<=88200?8429.73-.095575*T:0;return Math.min(imp,Math.max(0,r))}
+const AK=['a_sal','a_out','a_dep','a_med','a_edu','a_pgbl','a_pen','a_inss','a_ret','a_carne','a_div'];
+try{const sv=JSON.parse(localStorage.getItem('trib-irpf')||'{}');for(const k of AK)if(sv[k]!=null)$(k).value=sv[k]}catch(e){}
+const num=id=>Math.max(0,+$(id).value||0);
+function drawA(){
+ try{const sv={};for(const k of AK)sv[k]=$(k).value;localStorage.setItem('trib-irpf',JSON.stringify(sv))}catch(e){}
+ const m=num('a_sal'),dep=Math.min(10,Math.floor(num('a_dep'))),T=m*12+m/3+num('a_out');
+ const inssE=inss(m)*12,retE=ir(m,inss(m),dep)*12;
+ $('a_inss').placeholder='Estimativa: '+brl(inssE);$('a_ret').placeholder='Estimativa: '+brl(retE);
+ const inssP=$('a_inss').value===''?inssE:num('a_inss'),ret=$('a_ret').value===''?retE:num('a_ret'),carne=num('a_carne');
+ const edu=Math.min(num('a_edu'),EDU_A*(1+dep)),pgbl=Math.min(num('a_pgbl'),T*.12),med=num('a_med'),pen=num('a_pen');
+ const dC=[['INSS pago',inssP],['Dependentes ('+dep+' × '+brl(DEP_A)+')',dep*DEP_A],['Saúde',med],['Educação'+(edu<num('a_edu')?' (no limite)':''),edu],['PGBL'+(pgbl<num('a_pgbl')?' (limite de 12%)':''),pgbl],['Pensão alimentícia',pen]].filter(x=>x[1]>0);
+ const mk=(n,ded,dl)=>{const base=Math.max(0,T-ded),imp=tabA(base),red=redA(T,imp),dev=imp-red;return{n,ded,dl,base,imp,red,dev}};
+ const C=mk('Completa',dC.reduce((a,x)=>a+x[1],0),dC),S=mk('Simplificada',Math.min(T*.2,SIMP_TETO),[['Desconto simplificado (20%, até '+brl(SIMP_TETO)+')',Math.min(T*.2,SIMP_TETO)]]);
+ const best=C.dev<S.dev-.005?C:S;
+ // imposto mínimo (IRPFM)
+ const div=num('a_div'),Rt=T+div,aliq=Rt>6e5?Math.min(.1,(Rt/6e4-10)/100):0,retDiv=div/12>5e4?div*.1:0,irpfm=aliq?Math.max(0,aliq*Rt-best.dev-retDiv):0;
+ const res=best.dev+irpfm-ret-carne;
+ const pay=res>.5,zero=Math.abs(res)<=.5;
+ $('abig').innerHTML=T?`<div class="${zero?'':pay?'down':'up'}"><span>${zero?'Nada a pagar nem a restituir':pay?'Imposto a pagar':'Imposto a restituir'}</span><b>${brl(Math.abs(res))}</b></div><div><span>melhor modelo</span><b style="font-size:clamp(24px,3.4vw,34px)">${best.n}</b></div>`:`<div><span>Informe sua renda para calcular</span><b>${brl(0)}</b></div>`;
+ const mx=Math.max(C.dev,S.dev,1);
+ $('acmp').innerHTML=[C,S].map(o=>`<div class="opt${o===best&&T?' best':''}"><div class="rh"><strong>${o.n}${o===best&&T?'<span class="badge">melhor</span>':''}</strong><span>imposto devido <b>${brl(o.dev)}</b> · ${T?pct(o.dev/T):'0%'} da renda</span></div><div class="bar"><i style="width:${o.dev/mx*100}%;background:var(--ir)"></i></div><div class="hint" style="margin:0">Deduções de ${brl(o.ded)}${o.red?' · redução de '+brl(o.red)+' da Lei 15.270':''}</div></div>`).join('')+(T&&Math.abs(C.dev-S.dev)>.5?`<p class="hint">A ${best.n.toLowerCase()} economiza ${brl(Math.abs(C.dev-S.dev))} em relação à outra.</p>`:'');
+ const L=[['Rendimentos tributáveis',T,'12 salários de '+brl(m)+' + 1/3 de férias'+(num('a_out')?' + '+brl(num('a_out'))+' de outros rendimentos':'')+'.'],...best.dl.map(([l,v])=>[l,-v,'']),['Base de cálculo',best.base,''],['Imposto pela tabela anual',best.imp,'Tabela progressiva anual: isento até R$ 29.145,60 e 27,5% acima de R$ 55.976,16.'],...(best.red?[['Redução da Lei 15.270/2025',-best.red,T<=6e4?'Zera o imposto de quem recebeu até R$ 60 mil no ano.':'Redução parcial, que diminui até zerar em R$ 88.200.']]:[]),['Imposto devido',best.dev,''],...(aliq?[['Imposto mínimo de alta renda (IRPFM)',irpfm,'Mínimo de '+pct(aliq)+' sobre '+brl(Rt)+' de renda total = '+brl(aliq*Rt)+', menos o imposto devido'+(retDiv?' e os '+brl(retDiv)+' retidos sobre dividendos':'')+'. '+(irpfm?'':'Já está coberto pelo que você pagou. ')+'Estimativa sem o redutor pela tributação da empresa, que pode diminuir ou zerar este valor.']]:[]),['IR retido na fonte',-ret,$('a_ret').value===''?'Estimado a partir do salário e dos dependentes.':''],...(carne?[['Carnê-leão pago',-carne,'']]:[]),[zero?'Resultado':pay?'A pagar':'A restituir',Math.abs(res),'']];
+ const tips=[pay?'O imposto a pagar pode ser parcelado em até 8 cotas, de no mínimo R$ 50 cada; cota única ou a primeira vence no último dia do prazo.':'Restituições saem em lotes de maio a setembro. Quem entrega cedo, usa a declaração pré-preenchida e recebe por Pix tem prioridade.','O prazo costuma ir de meados de março ao fim de maio. A Receita divulga as datas de 2027 e o limite de obrigatoriedade no começo do ano.','O 13º salário, a poupança, LCI/LCA e os dividendos até R$ 50 mil por mês de cada empresa não entram como rendimento tributável.','Valores vigentes conferidos na Receita Federal. O teto do desconto simplificado aparece com valores diferentes em algumas fontes; usamos R$ 16.754,34.'];
+ $('adet').innerHTML=T?`<div><h3>Conta detalhada: ${best.n.toLowerCase()}</h3>${L.map(([l,v,n],k)=>`<div class="ln${k===L.length-1?' tot':''}"><span>${l}</span><b>${v<0?'− '+brl(-v):brl(v)}</b>${n?`<small>${n}</small>`:''}</div>`).join('')}</div><div><h3>Prazos e dicas</h3><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:'';
+}
+$('af').addEventListener('input',drawA);
+drawA();
+
+// ===== Abas =====
+function showTab(id,scroll){
+ for(const [t,p] of [['t-mes','p-mes'],['t-anual','p-anual']]){const on=t===id;$(t).setAttribute('aria-selected',on);$(t).tabIndex=on?0:-1;$(p).hidden=!on}
+ if(scroll)$('simulador').scrollIntoView();
+}
+$('t-mes').addEventListener('click',()=>{showTab('t-mes');if(location.hash==='#ir-anual')history.replaceState(null,'','#simulador')});
+$('t-anual').addEventListener('click',()=>{showTab('t-anual');history.replaceState(null,'','#ir-anual')});
+document.querySelector('.stab').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=document.activeElement.id==='t-mes'?'t-anual':'t-mes';$(n).click();$(n).focus()}});
+const tabFromHash=()=>{if(location.hash==='#ir-anual')showTab('t-anual',true);else if(location.hash==='#simulador')showTab('t-mes')};
+addEventListener('hashchange',tabFromHash);
+tabFromHash();
 }
 </script>
 </body>
