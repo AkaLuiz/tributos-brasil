@@ -64,3 +64,7 @@ O projeto foi construído com ajuda de IA (Claude), tanto na organização do co
 ## Contribuir
 
 Achou um número errado ou falta algum tributo? Abra uma issue dizendo o que está errado e, se possível, a fonte oficial. Pull requests também são bem-vindos.
+
+## Licença
+
+[MIT](LICENSE). Você pode usar, copiar e modificar o código, inclusive em projetos comerciais, desde que mantenha o aviso de copyright. O código é fornecido sem garantia.
