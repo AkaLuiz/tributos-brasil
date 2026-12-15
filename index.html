@@ -193,12 +193,13 @@ footer p{max-width:75ch;margin:0 0 8px}
   <h1>Quem paga cada tributo no Brasil</h1>
   <p>Impostos, contribuições e encargos federais, estaduais e municipais, separados por tipo de contribuinte: pessoa física, MEI, Simples Nacional, Lucro Presumido e Lucro Real. Inclui o que muda com a reforma tributária, em teste desde 2026.</p>
   <div class="figs" id="figs"></div>
-  <div class="ctas"><a class="cta" href="#simulador">Simular o impacto na sua renda</a><a class="cta alt" href="#ir-anual">Calcular a declaração do IR</a></div>
+  <div class="ctas"><a class="cta" href="#simulador">Simular o impacto na sua renda</a><a class="cta alt" href="#clt-pj">Comparar CLT × PJ</a><a class="cta alt" href="#ir-anual">Calcular a declaração do IR</a></div>
 </div></header>
 
 <section class="band" id="simulador"><div class="wrap">
   <div class="stab" role="tablist" aria-label="Simuladores">
-    <button type="button" role="tab" id="t-mes" aria-controls="p-mes" aria-selected="true">Por mês: CLT × PJ</button>
+    <button type="button" role="tab" id="t-mes" aria-controls="p-mes" aria-selected="true">Quanto sobra por mês</button>
+    <button type="button" role="tab" id="t-cmp" aria-controls="p-cmp" aria-selected="false" tabindex="-1">CLT × PJ: qual vale mais</button>
     <button type="button" role="tab" id="t-anual" aria-controls="p-anual" aria-selected="false" tabindex="-1">Declaração anual do IR</button>
   </div>
   <div role="tabpanel" id="p-mes" aria-labelledby="t-mes">
@@ -251,6 +252,48 @@ footer p{max-width:75ch;margin:0 0 8px}
   </div>
   <div class="det" id="det"></div>
   <p class="disc">Estimativa aproximada, sem valor de consultoria e sem garantia de exatidão. Veja o <a href="#aviso">aviso e as fontes dos dados</a>.</p>
+  </div>
+  <div role="tabpanel" id="p-cmp" aria-labelledby="t-cmp" hidden>
+  <h2>Qual proposta vale mais</h2>
+  <p class="sub">Coloque uma proposta CLT e uma PJ lado a lado. A conta é feita no ano, para entrar tudo o que o CLT tem e o PJ não: 13º, férias, FGTS e benefícios.</p>
+  <div class="sim">
+    <form class="inp" id="cf" onsubmit="return false">
+      <fieldset class="y27"><legend>Proposta CLT</legend>
+        <div class="f"><label for="c_sal">Salário bruto mensal (R$)</label>
+          <input class="fld" id="c_sal" type="number" min="0" step="100" inputmode="decimal" value="8000"></div>
+        <div class="f"><label for="c_ben">Benefícios por mês: VR, VA, plano de saúde… (R$)</label>
+          <input class="fld" id="c_ben" type="number" min="0" step="50" value="0">
+          <p class="hint">O quanto você teria que gastar do próprio bolso para ter o mesmo como PJ.</p></div>
+      </fieldset>
+      <fieldset class="y27"><legend>Proposta PJ</legend>
+        <div class="f"><label for="c_pj">Valor mensal da nota (R$)</label>
+          <input class="fld" id="c_pj" type="number" min="0" step="100" inputmode="decimal" value="10000"></div>
+        <div class="f"><label for="c_reg">Regime da sua empresa</label>
+          <select class="fld" id="c_reg"><option value="snIII">Simples, Anexo III (com fator R)</option><option value="snV">Simples, Anexo V (sem fator R)</option><option value="lp">Lucro Presumido</option></select>
+          <p class="hint">Serviços como TI e consultoria. Com pró-labore de 28% da receita, o Simples cai no Anexo III, mais barato.</p></div>
+        <div class="f"><label for="c_iss">ISS do município (Lucro Presumido)</label>
+          <select class="fld" id="c_iss"><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div>
+        <div class="f"><label for="c_mes">Meses que você recebe no ano</label>
+          <select class="fld" id="c_mes"><option value="12">12: o contrato paga até nas férias</option><option value="11" selected>11: um mês de férias sem receber</option><option value="10">10</option></select></div>
+        <div class="f"><label for="c_cont">Contador (R$ por mês)</label>
+          <input class="fld" id="c_cont" type="number" min="0" step="50" value="300"></div>
+      </fieldset>
+      <div class="f"><label for="c_dep">Dependentes no imposto de renda</label>
+        <input class="fld" id="c_dep" type="number" min="0" max="10" step="1" value="0"></div>
+    </form>
+    <div>
+      <div class="big" id="cbig"></div>
+      <div id="crows"></div>
+      <div class="share">
+        <button type="button" id="ccp">Copiar link desta comparação</button>
+        <span id="ccpm" class="hint" role="status"></span>
+        <input class="fld" id="clk" readonly hidden aria-label="Link da comparação">
+      </div>
+    </div>
+  </div>
+  <div class="det" id="cdet"></div>
+  <div class="det" id="cnot"></div>
+  <p class="disc">Estimativa aproximada com as regras de 2026, sem valor de consultoria e sem garantia de exatidão. Veja o <a href="#aviso">aviso e as fontes dos dados</a>.</p>
   </div>
   <div role="tabpanel" id="p-anual" aria-labelledby="t-anual" hidden>
   <h2>Declaração do IR 2027</h2>
@@ -669,15 +712,77 @@ function drawA(){
 $('af').addEventListener('input',drawA);
 drawA();
 
-// ===== Abas =====
-function showTab(id,scroll){
- for(const [t,p] of [['t-mes','p-mes'],['t-anual','p-anual']]){const on=t===id;$(t).setAttribute('aria-selected',on);$(t).tabIndex=on?0:-1;$(p).hidden=!on}
- if(scroll)$('simulador').scrollIntoView();
+// ===== Comparação CLT × PJ (ano de 2026) =====
+const CK=['c_sal','c_ben','c_pj','c_reg','c_iss','c_mes','c_cont','c_dep'];
+const cq=new URLSearchParams(location.search),cLink=cq.has('cs');
+if(cLink){
+ const n=(k,lo,hi,d)=>{const v=parseFloat(cq.get(k));return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+ $('c_sal').value=n('cs',0,1e7,8000);$('c_ben').value=n('cb',0,1e6,0);$('c_pj').value=n('cp',0,1e7,10000);
+ $('c_reg').value=['snIII','snV','lp'].includes(cq.get('cr'))?cq.get('cr'):'snIII';
+ $('c_iss').value=String(Math.round(n('ci',2,5,5)));$('c_mes').value=String(Math.round(n('cm',10,12,11)));
+ $('c_cont').value=n('cc',0,1e5,300);$('c_dep').value=Math.floor(n('cd',0,10,0));
+}else{try{const sv=JSON.parse(localStorage.getItem('trib-cmp')||'{}');for(const k of CK)if(sv[k]!=null)$(k).value=sv[k]}catch(e){}}
+function cltYear(S,dep,ben){
+ const i=inss(S),t=ir(S,i,dep),liq=S-i-t;
+ const d13=S-i-ir(S,i,dep);
+ const F=S*4/3,iF=inss(F),ter=Math.max(0,(F-iF-ir(F,iF,dep))-liq);
+ const fgts=S*.08*(13+1/3);
+ return {liq,d13,ter,fgts,ben:ben*12,total:liq*12+d13+ter+fgts+ben*12};
 }
-$('t-mes').addEventListener('click',()=>{showTab('t-mes');if(location.hash==='#ir-anual')history.replaceState(null,'','#simulador')});
-$('t-anual').addEventListener('click',()=>{showTab('t-anual');history.replaceState(null,'','#ir-anual')});
-document.querySelector('.stab').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=document.activeElement.id==='t-mes'?'t-anual':'t-mes';$(n).click();$(n).focus()}});
-const tabFromHash=()=>{if(location.hash==='#ir-anual')showTab('t-anual',true);else if(location.hash==='#simulador')showTab('t-mes')};
+function pjYear(P,dep,reg,iss,mes,cont){
+ const o=calc(P,dep,'s',iss,null).find(x=>x.id===reg);
+ if(!o||!o.ok)return null;
+ return {o,liq:o.liq,mes,cont:cont*12,total:o.liq*mes-cont*12};
+}
+function breakEven(target,dep,reg,iss,mes,cont){
+ let lo=0,hi=390000;const f=P=>{const r=pjYear(P,dep,reg,iss,mes,cont);return r?r.total:-Infinity};
+ if(f(hi)<target)return null;
+ for(let k=0;k<60;k++){const m=(lo+hi)/2;if(f(m)<target)lo=m;else hi=m}
+ return hi;
+}
+const cv=id=>Math.max(0,+$(id).value||0);
+function drawC(){
+ try{const sv={};for(const k of CK)sv[k]=$(k).value;localStorage.setItem('trib-cmp',JSON.stringify(sv))}catch(e){}
+ const S=cv('c_sal'),ben=cv('c_ben'),P=cv('c_pj'),reg=$('c_reg').value,iss=+$('c_iss').value,mes=+$('c_mes').value,cont=cv('c_cont'),dep=Math.min(10,Math.floor(cv('c_dep')));
+ const C=cltYear(S,dep,ben),J=pjYear(P,dep,reg,iss,mes,cont),rn=$('c_reg').selectedOptions[0].textContent;
+ if(!S&&!P){$('cbig').innerHTML=`<div><span>Digite as duas propostas para comparar</span><b>${brl(0)}</b></div>`;$('crows').innerHTML=$('cdet').innerHTML=$('cnot').innerHTML='';return}
+ if(!J){$('cbig').innerHTML=`<div><span>Esse valor PJ não cabe no regime escolhido</span><b>—</b></div>`;$('crows').innerHTML=$('cdet').innerHTML=$('cnot').innerHTML='';return}
+ const d=J.total-C.total,pjWin=d>.5,tie=Math.abs(d)<=.5;
+ const be=breakEven(C.total,dep,reg,iss,mes,cont);
+ $('cbig').innerHTML=`<div class="${tie?'':pjWin?'up':'down'}"><span>${tie?'As duas empatam':pjWin?'O PJ rende a mais por ano':'O CLT rende a mais por ano'}</span><b>${brl(Math.abs(d))}</b></div><div><span>em média por mês</span><b style="font-size:clamp(24px,3.4vw,34px)">${brl(Math.abs(d)/12)}</b></div>${be!=null&&S?`<div><span>PJ que empata com esse CLT</span><b style="font-size:clamp(24px,3.4vw,34px)">${brl(Math.ceil(be/10)*10)}</b></div>`:''}`;
+ const mx=Math.max(C.total,J.total,1),best=pjWin?'pj':tie?'':'clt';
+ const row=(id,n,tot,sub)=>`<div class="opt${best===id?' best':''}"><div class="rh"><strong>${n}${best===id?'<span class="badge">vale mais</span>':''}</strong><span>no ano <b>${brl(tot)}</b> · média de ${brl(tot/12)} por mês</span></div><div class="bar"><i style="width:${Math.max(0,tot)/mx*100}%;background:var(--liq)"></i></div><div class="hint" style="margin:0">${sub}</div></div>`;
+ $('crows').innerHTML=row('clt','CLT de '+brl(S),C.total,'Salário líquido, 13º, 1/3 de férias, FGTS e benefícios.')+row('pj','PJ de '+brl(P),J.total,rn+', '+mes+' meses de nota, menos o contador.')+(be!=null&&S?`<p class="hint">Para empatar com esse CLT, a nota PJ precisa ser de cerca de ${brl(Math.ceil(be/10)*10)} por mês, ${pct(be/S-1)} ${be>=S?'acima':'abaixo'} do salário bruto.</p>`:'');
+ const ln=(L)=>L.map(([l,v,n],k)=>`<div class="ln${k===L.length-1?' tot':''}"><span>${l}</span><b>${v<0?'− '+brl(-v):brl(v)}</b>${n?`<small>${n}</small>`:''}</div>`).join('');
+ const LC=[['Salário líquido × 12',C.liq*12,brl(S)+' menos INSS e IR = '+brl(C.liq)+' por mês.'],['13º salário líquido',C.d13,'Tributado à parte, com INSS e IR próprios.'],['1/3 de férias líquido',C.ter,'Você tira 30 dias e recebe o salário mais um terço.'],['FGTS',C.fgts,'8% sobre 13,33 salários, depositados pela empresa. É seu, mas só sai em situações como demissão ou compra de imóvel.'],...(C.ben?[['Benefícios',C.ben,brl(ben)+' por mês.']]:[]),['Total no ano',C.total,'']];
+ const LP=[['Líquido por mês',J.liq,'Nota de '+brl(P)+' menos '+brl(J.o.tax)+' de impostos ('+pct(P?J.o.tax/P:0)+') no '+rn+'. Detalhes na aba "Quanto sobra por mês".'],['× meses com nota',J.liq*mes,mes+' meses. '+(mes<12?'No mês de férias não entra nota.':'O contrato paga os 12 meses.')],['Contador',-J.cont,brl(cont)+' por mês, os 12 meses.'],['Total no ano',J.total,'']];
+ $('cdet').innerHTML=`<div><h3>Conta do CLT no ano</h3>${ln(LC)}</div><div><h3>Conta do PJ no ano</h3>${ln(LP)}</div>`;
+ const notes=['<b>Na demissão sem justa causa</b>, o CLT recebe multa de 40% sobre o FGTS (cerca de '+brl(C.fgts*.4)+' por ano trabalhado), aviso prévio e pode ter seguro-desemprego. O PJ pode ter o contrato encerrado sem nada disso.','<b>Afastamento e licença</b>: o CLT tem salário garantido nos primeiros 15 dias de doença e licença-maternidade paga. No PJ, depende do que você contribui ao INSS pelo pró-labore.','<b>Aposentadoria</b>: o CLT contribui sobre o salário inteiro, até o teto. O PJ contribui sobre o pró-labore, que costuma ser menor, e isso reduz o benefício. Dá para compensar com previdência privada.','<b>No PJ</b> você costuma ter mais flexibilidade e pode deduzir custos na empresa, mas precisa guardar dinheiro para os meses sem nota e negociar reajustes por conta própria.','Valores de 2026. A reforma tributária muda o Lucro Presumido a partir de 2027; veja o modo 2027 na aba "Quanto sobra por mês".'];
+ $('cnot').innerHTML=`<div style="grid-column:1/-1"><h3>O que não vira número</h3><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`;
+}
+$('cf').addEventListener('input',drawC);
+$('cf').addEventListener('change',drawC);
+$('cf').addEventListener('input',()=>{$('ccpm').textContent='';$('clk').hidden=true});
+$('ccp').addEventListener('click',async()=>{
+ const web=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
+ const base=web?location.origin+location.pathname:document.querySelector('link[rel=canonical]').href;
+ const p=new URLSearchParams({cs:$('c_sal').value||'0',cb:$('c_ben').value||'0',cp:$('c_pj').value||'0',cr:$('c_reg').value,ci:$('c_iss').value,cm:$('c_mes').value,cc:$('c_cont').value||'0',cd:$('c_dep').value||'0'});
+ const u=base+'?'+p.toString()+'#clt-pj';
+ try{await navigator.clipboard.writeText(u);$('ccpm').textContent='Link copiado.';$('clk').hidden=true}
+ catch(e){$('clk').value=u;$('clk').hidden=false;$('clk').select();$('ccpm').textContent='Copie o link abaixo:'}
+});
+drawC();
+
+// ===== Abas =====
+const TABS=[['t-mes','p-mes','#simulador'],['t-cmp','p-cmp','#clt-pj'],['t-anual','p-anual','#ir-anual']];
+function showTab(id,scroll){
+ for(const [t,p] of TABS){const on=t===id;$(t).setAttribute('aria-selected',on);$(t).tabIndex=on?0:-1;$(p).hidden=!on}
+ if(scroll)$('simulador').scrollIntoView();
+ const sb=document.querySelector('.stab'),b=$(id);sb.scrollLeft=Math.max(0,b.offsetLeft-sb.offsetLeft-(sb.clientWidth-b.offsetWidth)/2);
+}
+for(const [t,,h] of TABS)$(t).addEventListener('click',()=>{showTab(t);if(location.hash!==h)history.replaceState(null,'',h)});
+document.querySelector('.stab').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=TABS.findIndex(x=>x[0]===document.activeElement.id);if(i<0)return;const n=TABS[(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length][0];$(n).click();$(n).focus()}});
+const tabFromHash=()=>{if(location.hash==='#ir-anual')showTab('t-anual',true);else if(location.hash==='#clt-pj')showTab('t-cmp',true);else if(location.hash==='#simulador')showTab('t-mes')};
 addEventListener('hashchange',tabFromHash);
 tabFromHash();
 }
